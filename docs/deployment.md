@@ -15,7 +15,7 @@ GitHub Pages for `https://github.com/DavisWang/dots`, deployed from `main` throu
 
 1. Push this project to the `main` branch of `DavisWang/dots`
 2. Ensure the workflow has permission to deploy Pages
-3. The first successful run will enable GitHub Pages automatically through `actions/configure-pages`
+3. Enable GitHub Pages for the repo with build type `workflow`
 
 ## Deploy Flow
 
