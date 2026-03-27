@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { Board, ENDPOINT_RADIUS, PATH_STROKE_WIDTH } from '../components/Board';
+import { Board, ENDPOINT_RADIUS, PATH_STROKE_WIDTH, pointFromClientPosition } from '../components/Board';
 import type { GameSessionState, LevelDefinition } from '../game/types';
 
 const adjacentLevel: LevelDefinition = {
@@ -46,6 +46,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -76,13 +77,38 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
 
     const activePath = container.querySelector('.active-path');
+    const activeIndicator = container.querySelector('.active-endpoint-indicator');
     expect(activePath).not.toBeNull();
+    expect(activeIndicator).not.toBeNull();
     expect(activePath?.getAttribute('stroke-width')).toBe(String(PATH_STROKE_WIDTH));
+  });
+
+  test('maps client coordinates into board grid cells without relying on pointerenter', () => {
+    const point = pointFromClientPosition(
+      176,
+      276,
+      {
+      x: 0,
+      y: 0,
+      width: 552,
+      height: 552,
+      top: 0,
+      right: 552,
+      bottom: 552,
+      left: 0,
+      toJSON: () => ({})
+    } as DOMRect,
+      552,
+      5
+    );
+
+    expect(point).toEqual({ x: 1, y: 2 });
   });
 
   test('does not render endpoint halos that visually break connections', () => {
@@ -102,6 +128,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -126,6 +153,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -157,6 +185,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -185,6 +214,7 @@ describe('board rendering', () => {
         session={emptySession}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -243,6 +273,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -302,6 +333,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -333,6 +365,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );
@@ -377,6 +410,7 @@ describe('board rendering', () => {
         session={session}
         onCellPointerDown={() => {}}
         onCellPointerEnter={() => {}}
+        onBoardPointerMove={() => {}}
         onBoardPointerUp={() => {}}
       />
     );

@@ -16,3 +16,6 @@
 - Very short completed paths need endpoint-aware completion glow. For adjacent dots, a center-to-center shimmer underlay can disappear unless the completed endpoints participate in the glow treatment.
 - A blur underlay alone is not enough to make straight completed paths read as glowing. Use a separate completion aura layer so long straight paths and short straight paths both show the effect, not just corners.
 - If path width is configurable, bridge crossing strokes must derive from that same base width. Hardcoded bridge widths drift visually as soon as the main path width changes.
+- Touch Safari drag behavior should not depend on `pointerenter` between SVG cells. Use board-level pointer movement with hit-testing so iPad drags still render paths continuously.
+- Do not gate drag movement on a separate React `isDragging` flag when the session already contains the active drag state. Touch devices can deliver the first move before that extra state commits, which makes the board feel dead.
+- For touch Safari reliability, listen for the active pointer on `window` and map client coordinates back into the board. Keeping drag updates inside SVG hover semantics is too fragile on iPad.

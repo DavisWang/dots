@@ -1,3 +1,4 @@
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import type { GameSessionState, LevelDefinition, Point } from '../game/types';
 import { axisBetween, pointKey, pointsEqual } from '../game/utils';
 
@@ -6,6 +7,7 @@ interface BoardProps {
   session: GameSessionState;
   onCellPointerDown: (point: Point) => void;
   onCellPointerEnter: (point: Point) => void;
+  onBoardPointerMove: (point: Point) => void;
   onBoardPointerUp: () => void;
 }
 
@@ -94,7 +96,41 @@ const bridgeRailSegments = (centerX: number, centerY: number, orientation: 'hori
         `M ${centerX + 15} ${centerY - 28} L ${centerX + 15} ${centerY + 28}`
       ];
 
-export function Board({ level, session, onCellPointerDown, onCellPointerEnter, onBoardPointerUp }: BoardProps) {
+export const pointFromClientPosition = (
+  clientX: number,
+  clientY: number,
+  rect: DOMRect | DOMRectReadOnly,
+  boardSize: number,
+  gridSize: number
+): Point | null => {
+  if (rect.width <= 0 || rect.height <= 0) {
+    return null;
+  }
+
+  const scaleX = boardSize / rect.width;
+  const scaleY = boardSize / rect.height;
+  const svgX = (clientX - rect.left) * scaleX;
+  const svgY = (clientY - rect.top) * scaleY;
+  const x = Math.floor((svgX - PADDING) / CELL_SIZE);
+  const y = Math.floor((svgY - PADDING) / CELL_SIZE);
+
+  if (x < 0 || y < 0 || x >= gridSize || y >= gridSize) {
+    return null;
+  }
+
+  return { x, y };
+};
+
+export function Board({
+  level,
+  session,
+  onCellPointerDown,
+  onCellPointerEnter,
+  onBoardPointerMove,
+  onBoardPointerUp
+}: BoardProps) {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
   const boardSize = level.gridSize * CELL_SIZE + PADDING * 2;
   const completed: RenderPath[] = Object.entries(session.completedPaths)
     .map(([pairId, cells]) => {
@@ -159,13 +195,76 @@ export function Board({ level, session, onCellPointerDown, onCellPointerEnter, o
     };
   });
 
+  useEffect(() => {
+    const handleWindowPointerMove = (event: PointerEvent) => {
+      if (activePointerIdRef.current !== event.pointerId || !svgRef.current) {
+        return;
+      }
+
+      const point = pointFromClientPosition(
+        event.clientX,
+        event.clientY,
+        svgRef.current.getBoundingClientRect(),
+        boardSize,
+        level.gridSize
+      );
+
+      if (point) {
+        onBoardPointerMove(point);
+      }
+    };
+
+    const clearActivePointer = (event: PointerEvent) => {
+      if (activePointerIdRef.current === event.pointerId) {
+        activePointerIdRef.current = null;
+      }
+    };
+
+    window.addEventListener('pointermove', handleWindowPointerMove);
+    window.addEventListener('pointerup', clearActivePointer);
+    window.addEventListener('pointercancel', clearActivePointer);
+
+    return () => {
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('pointerup', clearActivePointer);
+      window.removeEventListener('pointercancel', clearActivePointer);
+    };
+  }, [boardSize, level.gridSize, onBoardPointerMove]);
+
+  const handleCellPointerDown = (point: Point, event: ReactPointerEvent<SVGElement>) => {
+    activePointerIdRef.current = event.pointerId;
+    if (svgRef.current && 'setPointerCapture' in svgRef.current) {
+      try {
+        svgRef.current.setPointerCapture(event.pointerId);
+      } catch {
+        // Safari can be inconsistent here; the window-level pointermove fallback still drives the drag path.
+      }
+    }
+
+    onCellPointerDown(point);
+  };
+
   return (
     <div className="board-shell" data-testid="board-shell" onPointerUp={onBoardPointerUp}>
       <svg
+        ref={svgRef}
         className="board"
+        data-testid="board-svg"
         viewBox={`0 0 ${boardSize} ${boardSize}`}
         role="img"
         aria-label={`${level.name} board`}
+        onPointerMove={(event) => {
+          const point = pointFromClientPosition(
+            event.clientX,
+            event.clientY,
+            event.currentTarget.getBoundingClientRect(),
+            boardSize,
+            level.gridSize
+          );
+          if (point) {
+            onBoardPointerMove(point);
+          }
+        }}
       >
         <defs>
           <filter id="pathGlow" x="-50%" y="-50%" width="200%" height="200%">
@@ -184,7 +283,7 @@ export function Board({ level, session, onCellPointerDown, onCellPointerEnter, o
                 {...rect}
                 className="board-cell"
                 data-testid={`cell-${point.x}-${point.y}`}
-                onPointerDown={() => onCellPointerDown(point)}
+                onPointerDown={(event) => handleCellPointerDown(point, event)}
                 onPointerEnter={() => onCellPointerEnter(point)}
               />
             </g>
@@ -246,12 +345,21 @@ export function Board({ level, session, onCellPointerDown, onCellPointerEnter, o
         )}
 
         {session.dragPath && activePair && (
-          <polyline
-            points={polylinePoints(session.dragPath)}
-            stroke={activePair.color}
-            strokeWidth={PATH_STROKE_WIDTH}
-            className="active-path"
-          />
+          <>
+            <circle
+              cx={toPixel(session.dragPath[0].x)}
+              cy={toPixel(session.dragPath[0].y)}
+              r={ENDPOINT_RADIUS + 6}
+              fill={activePair.color}
+              className="active-endpoint-indicator"
+            />
+            <polyline
+              points={polylinePoints(session.dragPath)}
+              stroke={activePair.color}
+              strokeWidth={PATH_STROKE_WIDTH}
+              className="active-path"
+            />
+          </>
         )}
 
         {bridgeLayers.map(({ bridge, layers }) => {
@@ -382,7 +490,7 @@ export function Board({ level, session, onCellPointerDown, onCellPointerEnter, o
                 r={ENDPOINT_RADIUS}
                 fill={pair.color}
                 className="endpoint"
-                onPointerDown={() => onCellPointerDown(point)}
+                onPointerDown={(event) => handleCellPointerDown(point, event)}
                 onPointerEnter={() => onCellPointerEnter(point)}
               />
             ))}

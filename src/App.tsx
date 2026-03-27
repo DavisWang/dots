@@ -25,7 +25,6 @@ function App() {
     findLevelIndex(levels, loadProgress().lastPlayedLevelId)
   );
   const [session, setSession] = useState<GameSessionState>(() => createSessionState());
-  const [isDragging, setIsDragging] = useState(false);
   const audioRef = useRef(new AudioManager());
   const sessionRef = useRef(session);
   const advanceTimerRef = useRef<number | null>(null);
@@ -52,7 +51,6 @@ function App() {
 
   useEffect(() => {
     const handlePointerUp = () => {
-      setIsDragging(false);
       setSession((previous) => {
         const next = endDrag(previous);
         sessionRef.current = next;
@@ -118,17 +116,17 @@ function App() {
     if (result.status === 'ok') {
       setSession(result.session);
       sessionRef.current = result.session;
-      setIsDragging(true);
       audioRef.current.play('drag');
     }
   };
 
   const handleEnter = (point: Point) => {
-    if (!isDragging || screen !== 'level' || !currentLevel) {
+    const currentSession = sessionRef.current;
+    if (screen !== 'level' || !currentLevel || !currentSession.dragPath || !currentSession.dragColor) {
       return;
     }
 
-    const result = validateMove(currentLevel, sessionRef.current, point);
+    const result = validateMove(currentLevel, currentSession, point);
     if (result.status === 'invalid') {
       return;
     }
@@ -145,7 +143,6 @@ function App() {
   };
 
   const handleBoardPointerUp = () => {
-    setIsDragging(false);
     setSession((previous) => {
       const next = endDrag(previous);
       sessionRef.current = next;
@@ -228,6 +225,7 @@ function App() {
             session={session}
             onCellPointerDown={handleStart}
             onCellPointerEnter={handleEnter}
+            onBoardPointerMove={handleEnter}
             onBoardPointerUp={handleBoardPointerUp}
           />
 

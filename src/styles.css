@@ -276,6 +276,7 @@ button {
   max-height: calc(100% - var(--game-board-clearance, 10px));
   aspect-ratio: 1;
   display: block;
+  touch-action: none;
 }
 
 .board-backdrop {
@@ -324,6 +325,10 @@ button {
 
 .active-path {
   opacity: 1;
+}
+
+.active-endpoint-indicator {
+  opacity: 0.18;
 }
 
 .bridge-stone {
