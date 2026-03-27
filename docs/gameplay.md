@@ -29,7 +29,8 @@ Connect each pair of matching colored dots with a path. The level only completes
 
 | Screen | Behavior |
 | --- | --- |
-| Title | Shows `Dots`, `start game`, `level select`, and `by Davis Wang` |
+| Title | Shows `Dots`, `start game`, `how to play`, `level select`, and `by Pwner Studios` |
+| How To Play | Brief rules card: connect matching dots, fill every open cell, bridges let paths cross |
 | Level Select | Scrollable list of all levels; locked levels show a lock icon and cannot be opened |
 | Level | Grid-first layout with only `Reset` and `Main menu` below the board |
 

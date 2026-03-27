@@ -99,4 +99,12 @@ export interface LevelAnalysis {
   occupiedCellCount: number;
   bridgeCrossings: number;
   difficultyScore: number;
+  totalTurns: number;
+  necessaryTurns: number;
+  necessaryTurnRatio: number;
+  maxPathLength: number;
+  averagePathLength: number;
+  bridgePathsWithRequiredTurns: number;
+  playableAreaConnected: boolean;
+  hasFullWallDivider: boolean;
 }

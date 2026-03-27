@@ -49,6 +49,22 @@ button {
   touch-action: none;
 }
 
+.solution-export-screen {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #050608;
+}
+
+.solution-export-frame {
+  width: min(92vw, 920px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .ambient {
   position: absolute;
   inset: auto;
@@ -102,11 +118,22 @@ button {
   text-align: center;
 }
 
+.how-to-card {
+  max-width: 460px;
+}
+
 .hero-card h1 {
   margin: 0;
   font-size: clamp(4rem, 12vw, 6.8rem);
   line-height: 0.9;
   letter-spacing: -0.06em;
+}
+
+.hero-card h2 {
+  margin: 0;
+  font-size: clamp(2.25rem, 7vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .button-stack,
@@ -157,6 +184,12 @@ button {
 .hero-card footer {
   margin-top: 30px;
   color: rgba(248, 247, 241, 0.45);
+}
+
+.how-to-card p {
+  margin: 14px 0 0;
+  color: rgba(248, 247, 241, 0.82);
+  font-size: 1.05rem;
 }
 
 .list-screen,

@@ -10,13 +10,15 @@ Dots is a touch-first browser puzzle game built with `Vite + React + TypeScript`
 | Run the test suite | `npm test` |
 | Build the production bundle | `npm run build` |
 | Preview the production bundle locally | `npm run preview` |
+| Regenerate solution review artifacts | `npm run export:solutions` |
 
 ## Current Scope
 
 | Area | Current behavior |
 | --- | --- |
-| Screens | `Title`, `Level Select`, `Level` |
-| Content | `100` deterministic shipped levels |
+| Screens | `Title`, `How To Play`, `Level Select`, `Level` |
+| Content | `20` deterministic shipped levels |
+| Review artifacts | `levels-solutions/` PNGs + markdown index + CSV review sheet |
 | Progress | Browser-local unlock/completion state via `localStorage` |
 | Mechanics | Matching paths, walls, bridges, newest-path-wins invalidation, full-coverage win rule |
 | Audio | Lightweight drag/connect SFX scaffolding |
@@ -44,6 +46,10 @@ One-time repo setup:
 
 ## Notes
 
-- The shipped level set is deterministic. `generateLevels()` always returns the same `100` validated levels.
+- The shipped level set is deterministic. `generateLevels()` always returns the same `20` validated levels.
 - Bridges are only allowed when both axes are actually used. The analyzer rejects partial bridge usage.
-- The level select screen is intentionally minimal and scrollable so it scales to `100` rows without adding extra UI text.
+- Walls may create pressure and corridors, but they may not disconnect the playable grid into separate islands.
+- Pair density now follows a wider grid-size band instead of `|N - M| <= 1`, so higher `N` boards can support meaningfully denser pair counts.
+- The solution review loop is file-based: regenerate `levels-solutions/`, mark `interesting` / `notes` in [levels-solutions/review.csv](./levels-solutions/review.csv), and use that feedback to tune the generator.
+- `npm run export:solutions` now rasterizes the real solved SVG board directly into PNGs, which avoids the blank browser-capture failure mode that can happen with file-based screenshots.
+- The level select screen is intentionally minimal and scrollable so it scales to the full shipped set without adding extra UI text.

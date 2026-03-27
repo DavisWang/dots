@@ -8,6 +8,19 @@ beforeEach(() => {
 });
 
 describe('app flow', () => {
+  test('title screen links to a brief how to play screen and shows the updated studio credit', async () => {
+    render(<App />);
+
+    expect(screen.getByText(/by pwner studios/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /how to play/i }));
+
+    expect(await screen.findByTestId('how-to-screen')).toBeInTheDocument();
+    expect(screen.getByText(/connect matching dots/i)).toBeInTheDocument();
+    expect(screen.getByText(/fill every open cell/i)).toBeInTheDocument();
+    expect(screen.getByText(/bridges let paths cross/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /main menu/i })).toBeInTheDocument();
+  });
+
   test('starts the next unbeaten level from the title screen', async () => {
     render(<App />);
 
@@ -20,9 +33,9 @@ describe('app flow', () => {
     window.localStorage.setItem(
       'dots-progress-v1',
       JSON.stringify({
-        unlockedLevel: 74,
+        unlockedLevel: 14,
         completedLevelIds: ['level-1'],
-        lastPlayedLevelId: 'level-75',
+        lastPlayedLevelId: 'level-15',
         settings: { audioEnabled: true, musicEnabled: false }
       })
     );
@@ -30,9 +43,9 @@ describe('app flow', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /level select/i }));
 
-    expect(screen.getAllByRole('button', { name: /level \d+/i })).toHaveLength(100);
-    expect(screen.getByRole('button', { name: /^level 75$/i })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^level 76 locked$/i })).toBeDisabled();
+    expect(screen.getAllByRole('button', { name: /level \d+/i })).toHaveLength(20);
+    expect(screen.getByRole('button', { name: /^level 15$/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^level 16 locked$/i })).toBeDisabled();
     expect(screen.getAllByLabelText(/locked/i).length).toBeGreaterThan(0);
   });
 
@@ -100,13 +113,13 @@ describe('app flow', () => {
   });
 
   test('completing a level auto-advances to the next level', async () => {
-    const level = generateLevels().levels[49];
+    const level = generateLevels().levels[9];
     window.localStorage.setItem(
       'dots-progress-v1',
       JSON.stringify({
-        unlockedLevel: 49,
-        completedLevelIds: Array.from({ length: 49 }, (_, index) => `level-${index + 1}`),
-        lastPlayedLevelId: 'level-50',
+        unlockedLevel: 9,
+        completedLevelIds: Array.from({ length: 9 }, (_, index) => `level-${index + 1}`),
+        lastPlayedLevelId: 'level-10',
         settings: { audioEnabled: true, musicEnabled: false }
       })
     );
@@ -124,7 +137,7 @@ describe('app flow', () => {
     }
 
     await waitFor(() => {
-      expect(screen.getByRole('img', { name: /level 51 board/i })).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: /level 11 board/i })).toBeInTheDocument();
     });
   });
 });

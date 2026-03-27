@@ -19,3 +19,8 @@
 - Touch Safari drag behavior should not depend on `pointerenter` between SVG cells. Use board-level pointer movement with hit-testing so iPad drags still render paths continuously.
 - Do not gate drag movement on a separate React `isDragging` flag when the session already contains the active drag state. Touch devices can deliver the first move before that extra state commits, which makes the board feel dead.
 - For touch Safari reliability, listen for the active pointer on `window` and map client coordinates back into the board. Keeping drag updates inside SVG hover semantics is too fragile on iPad.
+- If users say the generator feels repetitive, changing weights is not enough when every candidate comes from the same topology. Replace the candidate family itself before tuning scoring.
+- Wall cells can create pressure, but they cannot split the playable grid into disconnected islands. Put that rule in the analyzer and tests so divider-style wall regressions are rejected automatically.
+- Pair-density progression should be enforced with an explicit `gridSize -> pairCount band` test, not a vague proportionality assumption. Otherwise the generator quietly drifts back to the old `|N - M| <= 1` shape.
+- If screenshot review is part of the tuning loop, export from the real board renderer and verify the image files exist after the script runs. Metadata-only success is not enough.
+- For solution-review PNGs, do not rely on browser screenshots of local HTML files. Rasterize the solved SVG directly and add a pixel-level non-blank export test, or white-image regressions can slip through while every file still exists.

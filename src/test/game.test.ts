@@ -3,6 +3,7 @@ import { generateLevels } from '../game/levels';
 import { analyzeLevel } from '../game/solver';
 import { checkWin, createSessionState, endDrag, startDrag, validateMove } from '../game/session';
 import type { LevelDefinition } from '../game/types';
+import { pathTurnCount, pointKey } from '../game/utils';
 
 const crossingLevel: LevelDefinition = {
   id: 'crossing-level',
@@ -99,6 +100,81 @@ const conflictLevel: LevelDefinition = {
       end: { x: 3, y: 3 }
     }
   ]
+};
+
+const largestWallChain = (level: LevelDefinition): number => {
+  const wallKeys = new Set(level.walls.map(pointKey));
+  const visited = new Set<string>();
+  let largest = 0;
+
+  level.walls.forEach((wall) => {
+    const startKey = pointKey(wall);
+    if (visited.has(startKey)) {
+      return;
+    }
+
+    const queue = [wall];
+    visited.add(startKey);
+    let size = 0;
+
+    while (queue.length > 0) {
+      const current = queue.shift() as { x: number; y: number };
+      size += 1;
+      [
+        { x: current.x + 1, y: current.y },
+        { x: current.x - 1, y: current.y },
+        { x: current.x, y: current.y + 1 },
+        { x: current.x, y: current.y - 1 }
+      ].forEach((neighbor) => {
+        const neighborKey = pointKey(neighbor);
+        if (!wallKeys.has(neighborKey) || visited.has(neighborKey)) {
+          return;
+        }
+        visited.add(neighborKey);
+        queue.push(neighbor);
+      });
+    }
+
+    largest = Math.max(largest, size);
+  });
+
+  return largest;
+};
+
+const isOldCenteredBridgeTopology = (level: LevelDefinition): boolean => {
+  if (level.bridges.length !== 1) {
+    return false;
+  }
+
+  const bridge = level.bridges[0];
+  const center = Math.floor(level.gridSize / 2);
+  if (bridge.x !== center || bridge.y !== center) {
+    return false;
+  }
+
+  const paths = level.solutionPaths ?? [];
+  const fullHorizontal = paths.some(
+    (path) => path.cells.length === level.gridSize && path.cells.every((cell) => cell.y === bridge.y)
+  );
+  const fullVertical = paths.some(
+    (path) => path.cells.length === level.gridSize && path.cells.every((cell) => cell.x === bridge.x)
+  );
+
+  return fullHorizontal && fullVertical;
+};
+
+const median = (values: number[]): number => {
+  const sorted = [...values].sort((left, right) => left - right);
+  return sorted[Math.floor(sorted.length / 2)];
+};
+
+const pairBandByGrid: Record<number, { min: number; max: number }> = {
+  3: { min: 2, max: 3 },
+  4: { min: 2, max: 5 },
+  5: { min: 3, max: 6 },
+  6: { min: 4, max: 8 },
+  7: { min: 5, max: 9 },
+  8: { min: 6, max: 10 }
 };
 
 describe('game rules', () => {
@@ -211,12 +287,12 @@ describe('game rules', () => {
     expect(wallHit.reason).toBe('wall');
   });
 
-  test('generated levels are solvable and strictly increasing in difficulty', () => {
+  test('generated levels are solvable, deterministic, and strictly increasing in difficulty', () => {
     const first = generateLevels();
     const second = generateLevels();
     const analyses = first.levels.map((level) => analyzeLevel(level));
 
-    expect(first.levels).toHaveLength(100);
+    expect(first.levels).toHaveLength(20);
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
     analyses.forEach((analysis) => expect(analysis.valid).toBe(true));
     first.levels.forEach((level, index) => {
@@ -225,14 +301,51 @@ describe('game rules', () => {
       expect(level.gridSize).toBeGreaterThanOrEqual(3);
       expect(level.gridSize).toBeLessThanOrEqual(8);
       expect(level.pairs.length).toBeGreaterThanOrEqual(2);
-      expect(Math.abs(level.gridSize - level.pairs.length)).toBeLessThanOrEqual(1);
+      expect(level.pairs.length).toBeGreaterThanOrEqual(pairBandByGrid[level.gridSize].min);
+      expect(level.pairs.length).toBeLessThanOrEqual(pairBandByGrid[level.gridSize].max);
       expect(analyses[index].bridgeCrossings).toBe(level.bridges.length);
+      expect(analyses[index].playableAreaConnected).toBe(true);
+      expect(analyses[index].hasFullWallDivider).toBe(false);
     });
     first.levels.forEach((level, index, array) => {
       if (index === 0) {
         return;
       }
       expect(level.difficultyScore).toBeGreaterThan(array[index - 1].difficultyScore);
+    });
+  });
+
+  test('generated levels satisfy the new variety requirements', () => {
+    const levels = generateLevels().levels;
+    const analyses = levels.map((level) => analyzeLevel(level));
+    const early = analyses.slice(0, 10);
+    const late = analyses.slice(10);
+    const earlyNecessaryTurns = early.map((analysis) => analysis.necessaryTurns);
+    const lateNecessaryTurns = late.map((analysis) => analysis.necessaryTurns);
+    const earlyNecessaryRatios = early.map((analysis) => analysis.necessaryTurnRatio);
+    const lateNecessaryRatios = late.map((analysis) => analysis.necessaryTurnRatio);
+
+    expect(levels.filter((level) => level.bridges.length === 0 && level.walls.length === 0)).toHaveLength(6);
+    expect(levels.filter((level) => level.bridges.length === 0 && level.walls.length > 0)).toHaveLength(4);
+    expect(levels.filter((level) => level.bridges.length === 1)).toHaveLength(6);
+    expect(levels.filter((level) => level.bridges.length === 2)).toHaveLength(4);
+    expect(levels.filter((level) => largestWallChain(level) >= 3).length).toBeGreaterThanOrEqual(4);
+    expect(levels.slice(0, 8).some((level) => level.bridges.length === 0 && level.walls.length === 0)).toBe(true);
+    expect(levels.slice(0, 8).some((level) => level.bridges.length === 0 && level.walls.length > 0)).toBe(true);
+    expect(levels.slice(0, 8).some((level) => level.bridges.length === 1)).toBe(true);
+    expect(levels.slice(9).filter((level) => level.bridges.length === 2)).toHaveLength(4);
+    expect(levels.filter((level) => isOldCenteredBridgeTopology(level))).toHaveLength(0);
+    analyses.forEach((analysis) => {
+      expect(analysis.playableAreaConnected).toBe(true);
+      expect(analysis.hasFullWallDivider).toBe(false);
+    });
+    expect(median(lateNecessaryTurns)).toBeGreaterThan(median(earlyNecessaryTurns));
+    expect(median(lateNecessaryRatios)).toBeGreaterThanOrEqual(median(earlyNecessaryRatios));
+    analyses.slice(13).forEach((analysis, index) => {
+      const level = levels[index + 13];
+      if (level.bridges.length > 0) {
+        expect(analysis.bridgePathsWithRequiredTurns).toBeGreaterThan(0);
+      }
     });
   });
 

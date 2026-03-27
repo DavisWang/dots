@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AudioManager } from './game/audio';
 import { generateLevels } from './game/levels';
+import { createSolvedSession } from './game/solution-export';
 import { checkWin, createSessionState, endDrag, resetSession, startDrag, validateMove } from './game/session';
 import { loadProgress, saveProgress } from './game/storage';
 import type { GameSessionState, LevelDefinition, Point, ProgressState } from './game/types';
 import { Board } from './components/Board';
 
-type Screen = 'title' | 'level-select' | 'level';
+type Screen = 'title' | 'how-to' | 'level-select' | 'level';
 
 const generated = generateLevels();
 const gameScreenLayout: CSSProperties = {
@@ -17,8 +18,33 @@ const gameScreenLayout: CSSProperties = {
 const findLevelIndex = (levels: LevelDefinition[], levelId: string | null): number =>
   levelId ? Math.max(levels.findIndex((level) => level.id === levelId), 0) : 0;
 
+function SolutionExportScreen({ level }: { level: LevelDefinition }) {
+  return (
+    <main className="solution-export-screen" data-testid="solution-export">
+      <div className="solution-export-frame">
+        <Board
+          level={level}
+          session={createSolvedSession(level)}
+          onCellPointerDown={() => {}}
+          onCellPointerEnter={() => {}}
+          onBoardPointerMove={() => {}}
+          onBoardPointerUp={() => {}}
+        />
+      </div>
+    </main>
+  );
+}
+
 function App() {
   const levels = generated.levels;
+  const solutionLevelId = new URLSearchParams(window.location.search).get('solution');
+  if (solutionLevelId) {
+    const solutionLevel = levels.find((level) => level.id === solutionLevelId);
+    if (solutionLevel) {
+      return <SolutionExportScreen level={solutionLevel} />;
+    }
+  }
+
   const [screen, setScreen] = useState<Screen>('title');
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
   const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(() =>
@@ -170,12 +196,32 @@ function App() {
               <button type="button" className="primary-button" onClick={openNextBeatenLevel}>
                 start game
               </button>
+              <button type="button" className="secondary-button" onClick={() => setScreen('how-to')}>
+                how to play
+              </button>
               <button type="button" className="secondary-button" onClick={() => setScreen('level-select')}>
                 level select
               </button>
             </div>
 
-            <footer>by Davis Wang</footer>
+            <footer>by Pwner Studios</footer>
+          </div>
+        </section>
+      )}
+
+      {screen === 'how-to' && (
+        <section className="screen hero-screen">
+          <div className="hero-card how-to-card" data-testid="how-to-screen">
+            <h2>How To Play</h2>
+            <p>Connect matching dots.</p>
+            <p>Fill every open cell.</p>
+            <p>Bridges let paths cross.</p>
+
+            <div className="bottom-actions single-row">
+              <button type="button" className="ghost-button" onClick={() => setScreen('title')}>
+                main menu
+              </button>
+            </div>
           </div>
         </section>
       )}
