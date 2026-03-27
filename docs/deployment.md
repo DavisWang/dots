@@ -14,8 +14,8 @@ GitHub Pages for `https://github.com/DavisWang/dots`, deployed from `main` throu
 ## One-Time Repo Setup
 
 1. Push this project to the `main` branch of `DavisWang/dots`
-2. In GitHub repo settings, set Pages source to `GitHub Actions`
-3. Confirm the workflow has permission to deploy Pages
+2. Ensure the workflow has permission to deploy Pages
+3. The first successful run will enable GitHub Pages automatically through `actions/configure-pages`
 
 ## Deploy Flow
 

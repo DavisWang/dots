@@ -39,8 +39,8 @@ Production builds use the `/dots/` base path so the app can be served from `http
 
 One-time repo setup:
 1. Push this workspace into `https://github.com/DavisWang/dots`
-2. In repo settings, set Pages to `GitHub Actions`
-3. Push to `main` or run the workflow manually
+2. Push to `main` or run the workflow manually
+3. The workflow will enable Pages on first successful deploy
 
 ## Notes
 
