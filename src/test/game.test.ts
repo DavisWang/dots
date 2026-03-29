@@ -163,10 +163,13 @@ const isOldCenteredBridgeTopology = (level: LevelDefinition): boolean => {
   return fullHorizontal && fullVertical;
 };
 
-const median = (values: number[]): number => {
-  const sorted = [...values].sort((left, right) => left - right);
-  return sorted[Math.floor(sorted.length / 2)];
-};
+const levelGeometrySignature = (level: LevelDefinition): string =>
+  JSON.stringify({
+    bridges: level.bridges,
+    gridSize: level.gridSize,
+    paths: level.solutionPaths?.map((path) => path.cells),
+    walls: level.walls
+  });
 
 const pairBandByGrid: Record<number, { min: number; max: number }> = {
   3: { min: 2, max: 3 },
@@ -287,12 +290,21 @@ describe('game rules', () => {
     expect(wallHit.reason).toBe('wall');
   });
 
-  test('generated levels are solvable, deterministic, and strictly increasing in difficulty', () => {
+  test('generated levels are solvable, deterministic, and match the 100-level campaign structure', () => {
     const first = generateLevels();
     const second = generateLevels();
     const analyses = first.levels.map((level) => analyzeLevel(level));
+    const climb = first.levels.slice(10, 50);
+    const plateau = first.levels.slice(50);
+    const plateauPeak = first.levels[49].difficultyScore;
+    const plateauFloor = Math.ceil(plateauPeak * 0.9);
+    const tutorialLabels = first.levels
+      .map((level, index) => (level.tutorialLabel ? index + 1 : null))
+      .filter((value): value is number => value !== null);
+    const legacyLevels = first.levels.filter((level) => level.campaignSource === 'legacy');
+    const regeneratedMain = [...first.levels.slice(10, 35), ...first.levels.slice(35, 49)];
 
-    expect(first.levels).toHaveLength(20);
+    expect(first.levels).toHaveLength(100);
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
     analyses.forEach((analysis) => expect(analysis.valid).toBe(true));
     first.levels.forEach((level, index) => {
@@ -307,46 +319,66 @@ describe('game rules', () => {
       expect(analyses[index].playableAreaConnected).toBe(true);
       expect(analyses[index].hasFullWallDivider).toBe(false);
     });
-    first.levels.forEach((level, index, array) => {
+    expect(tutorialLabels).toEqual([1, 5, 8]);
+    first.levels.slice(0, 10).forEach((level) => expect(level.campaignSection).toBe('tutorial'));
+    first.levels.slice(0, 10).forEach((level) => expect(level.difficultyScore).toBeLessThan(first.levels[10].difficultyScore));
+    climb.forEach((level, index, array) => {
       if (index === 0) {
         return;
       }
       expect(level.difficultyScore).toBeGreaterThan(array[index - 1].difficultyScore);
     });
+    expect(first.levels[49].difficultyScore).toBe(Math.max(...first.levels.map((level) => level.difficultyScore)));
+    plateau.forEach((level) => {
+      expect(level.campaignSection).toBe('plateau');
+      expect(level.difficultyScore).toBeLessThanOrEqual(plateauPeak);
+      expect(level.difficultyScore).toBeGreaterThanOrEqual(plateauFloor);
+    });
+    regeneratedMain.forEach((level) => expect(level.campaignSource).toBe('generated'));
+    expect(legacyLevels.length).toBeGreaterThan(0);
+    expect(legacyLevels.length).toBeLessThan(20);
+    expect(new Set(legacyLevels.map(levelGeometrySignature)).size).toBe(legacyLevels.length);
   });
 
-  test('generated levels satisfy the new variety requirements', () => {
+  test('generated levels satisfy the campaign pacing requirements', () => {
     const levels = generateLevels().levels;
     const analyses = levels.map((level) => analyzeLevel(level));
-    const early = analyses.slice(0, 10);
-    const late = analyses.slice(10);
-    const earlyNecessaryTurns = early.map((analysis) => analysis.necessaryTurns);
-    const lateNecessaryTurns = late.map((analysis) => analysis.necessaryTurns);
-    const earlyNecessaryRatios = early.map((analysis) => analysis.necessaryTurnRatio);
-    const lateNecessaryRatios = late.map((analysis) => analysis.necessaryTurnRatio);
+    const tutorial = levels.slice(0, 10);
+    const earlyClimb = levels.slice(10, 35);
+    const lateClimb = levels.slice(35, 50);
+    const plateau = levels.slice(50);
+    const regeneratedMain = [...levels.slice(10, 35), ...levels.slice(35, 49)];
+    const preBridgeLow = levels.slice(10, 18);
+    const preBridgeMid = levels.slice(18, 27);
+    const preBridgeHigh = levels.slice(27, 35);
 
-    expect(levels.filter((level) => level.bridges.length === 0 && level.walls.length === 0)).toHaveLength(6);
-    expect(levels.filter((level) => level.bridges.length === 0 && level.walls.length > 0)).toHaveLength(4);
-    expect(levels.filter((level) => level.bridges.length === 1)).toHaveLength(6);
-    expect(levels.filter((level) => level.bridges.length === 2)).toHaveLength(4);
-    expect(levels.filter((level) => largestWallChain(level) >= 3).length).toBeGreaterThanOrEqual(4);
-    expect(levels.slice(0, 8).some((level) => level.bridges.length === 0 && level.walls.length === 0)).toBe(true);
-    expect(levels.slice(0, 8).some((level) => level.bridges.length === 0 && level.walls.length > 0)).toBe(true);
-    expect(levels.slice(0, 8).some((level) => level.bridges.length === 1)).toBe(true);
-    expect(levels.slice(9).filter((level) => level.bridges.length === 2)).toHaveLength(4);
+    expect(tutorial.filter((level) => level.bridges.length === 2)).toHaveLength(0);
+    expect(levels.slice(0, 35).filter((level) => level.bridges.length === 2)).toHaveLength(0);
+    expect(preBridgeLow.every((level) => level.gridSize === 5)).toBe(true);
+    expect(preBridgeMid.every((level) => level.gridSize === 6)).toBe(true);
+    expect(preBridgeHigh.every((level) => level.gridSize === 7)).toBe(true);
+    expect(earlyClimb.some((level) => level.walls.length > 0 && level.bridges.length === 0)).toBe(true);
+    expect(earlyClimb.some((level) => level.bridges.length === 1)).toBe(true);
+    expect(lateClimb.some((level) => level.bridges.length === 2)).toBe(true);
+    regeneratedMain.forEach((level) => expect(level.campaignSource).toBe('generated'));
+    expect(levels.filter((level) => largestWallChain(level) >= 3).length).toBeGreaterThanOrEqual(10);
+    expect(levels.filter((level) => level.campaignSource === 'generated').length).toBeGreaterThan(70);
+    expect(levels.filter((level) => level.campaignSource === 'legacy').length).toBeLessThan(20);
+    expect(levels.filter((level) => level.campaignSource === 'tutorial')).toHaveLength(10);
     expect(levels.filter((level) => isOldCenteredBridgeTopology(level))).toHaveLength(0);
     analyses.forEach((analysis) => {
       expect(analysis.playableAreaConnected).toBe(true);
       expect(analysis.hasFullWallDivider).toBe(false);
     });
-    expect(median(lateNecessaryTurns)).toBeGreaterThan(median(earlyNecessaryTurns));
-    expect(median(lateNecessaryRatios)).toBeGreaterThanOrEqual(median(earlyNecessaryRatios));
-    analyses.slice(13).forEach((analysis, index) => {
-      const level = levels[index + 13];
+    levels.slice(35).forEach((level, index) => {
+      const analysis = analyses[index + 35];
       if (level.bridges.length > 0) {
         expect(analysis.bridgePathsWithRequiredTurns).toBeGreaterThan(0);
       }
     });
+    expect(new Set(plateau.map((level) => `${level.campaignSource}:${level.gridSize}:${level.pairs.length}:${level.bridges.length}:${level.walls.length}`)).size).toBeGreaterThan(
+      new Set(lateClimb.map((level) => `${level.campaignSource}:${level.gridSize}:${level.pairs.length}:${level.bridges.length}:${level.walls.length}`)).size
+    );
   });
 
   test('analyzer rejects bridges that are not fully crossed', () => {

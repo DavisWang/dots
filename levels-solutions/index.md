@@ -1,24 +1,104 @@
 # Level Solutions
 
-| Level | Family | Grid | Pairs | Bridges | Walls | Difficulty | Screenshot |
-|---|---|---:|---:|---:|---:|---:|---|
-| level 1 | clean | 3 | 2 | 0 | 0 | 4088 | [level-01.png](./level-01.png) |
-| level 2 | wall-led | 4 | 3 | 0 | 4 | 5586 | [level-02.png](./level-02.png) |
-| level 3 | single-bridge | 4 | 3 | 1 | 0 | 5727 | [level-03.png](./level-03.png) |
-| level 4 | clean | 4 | 5 | 0 | 0 | 5728 | [level-04.png](./level-04.png) |
-| level 5 | wall-led | 5 | 4 | 0 | 4 | 7393 | [level-05.png](./level-05.png) |
-| level 6 | single-bridge | 5 | 5 | 1 | 0 | 7394 | [level-06.png](./level-06.png) |
-| level 7 | clean | 5 | 6 | 0 | 0 | 7395 | [level-07.png](./level-07.png) |
-| level 8 | clean | 5 | 4 | 0 | 0 | 7396 | [level-08.png](./level-08.png) |
-| level 9 | single-bridge | 6 | 5 | 1 | 0 | 8903 | [level-09.png](./level-09.png) |
-| level 10 | multi-bridge | 6 | 7 | 2 | 0 | 9383 | [level-10.png](./level-10.png) |
-| level 11 | wall-led | 6 | 7 | 0 | 4 | 9384 | [level-11.png](./level-11.png) |
-| level 12 | single-bridge | 6 | 8 | 1 | 5 | 9385 | [level-12.png](./level-12.png) |
-| level 13 | clean | 7 | 5 | 0 | 0 | 9665 | [level-13.png](./level-13.png) |
-| level 14 | wall-led | 7 | 7 | 0 | 6 | 10821 | [level-14.png](./level-14.png) |
-| level 15 | single-bridge | 7 | 8 | 1 | 0 | 11093 | [level-15.png](./level-15.png) |
-| level 16 | multi-bridge | 7 | 9 | 2 | 0 | 11357 | [level-16.png](./level-16.png) |
-| level 17 | clean | 8 | 6 | 0 | 0 | 11358 | [level-17.png](./level-17.png) |
-| level 18 | single-bridge | 8 | 8 | 1 | 5 | 12688 | [level-18.png](./level-18.png) |
-| level 19 | multi-bridge | 8 | 9 | 2 | 5 | 13121 | [level-19.png](./level-19.png) |
-| level 20 | multi-bridge | 8 | 10 | 2 | 0 | 13198 | [level-20.png](./level-20.png) |
+| Level | Section | Source | Family | Grid | Pairs | Bridges | Walls | Difficulty | Screenshot |
+|---|---|---|---|---:|---:|---:|---:|---:|---|
+| level 1 | tutorial | tutorial | clean | 3 | 2 | 0 | 0 | 1000 | [level-001.png](./level-001.png) |
+| level 2 | tutorial | tutorial | clean | 3 | 3 | 0 | 0 | 1001 | [level-002.png](./level-002.png) |
+| level 3 | tutorial | tutorial | clean | 4 | 3 | 0 | 0 | 1002 | [level-003.png](./level-003.png) |
+| level 4 | tutorial | tutorial | clean | 4 | 4 | 0 | 0 | 1003 | [level-004.png](./level-004.png) |
+| level 5 | tutorial | tutorial | wall-led | 4 | 3 | 0 | 5 | 1004 | [level-005.png](./level-005.png) |
+| level 6 | tutorial | tutorial | wall-led | 5 | 4 | 0 | 6 | 1005 | [level-006.png](./level-006.png) |
+| level 7 | tutorial | tutorial | wall-led | 5 | 5 | 0 | 4 | 1006 | [level-007.png](./level-007.png) |
+| level 8 | tutorial | tutorial | single-bridge | 4 | 3 | 1 | 0 | 1007 | [level-008.png](./level-008.png) |
+| level 9 | tutorial | tutorial | single-bridge | 5 | 4 | 1 | 0 | 1008 | [level-009.png](./level-009.png) |
+| level 10 | tutorial | tutorial | single-bridge | 5 | 5 | 1 | 0 | 1009 | [level-010.png](./level-010.png) |
+| level 11 | main | generated | wall-led | 5 | 5 | 0 | 4 | 6679 | [level-011.png](./level-011.png) |
+| level 12 | main | generated | wall-led | 5 | 5 | 0 | 4 | 6680 | [level-012.png](./level-012.png) |
+| level 13 | main | generated | wall-led | 5 | 5 | 0 | 5 | 6748 | [level-013.png](./level-013.png) |
+| level 14 | main | generated | wall-led | 5 | 4 | 0 | 6 | 6750 | [level-014.png](./level-014.png) |
+| level 15 | main | generated | wall-led | 5 | 4 | 0 | 6 | 6751 | [level-015.png](./level-015.png) |
+| level 16 | main | generated | clean | 5 | 3 | 0 | 0 | 6791 | [level-016.png](./level-016.png) |
+| level 17 | main | generated | clean | 5 | 3 | 0 | 0 | 6815 | [level-017.png](./level-017.png) |
+| level 18 | main | generated | single-bridge | 5 | 6 | 1 | 0 | 7007 | [level-018.png](./level-018.png) |
+| level 19 | main | generated | clean | 6 | 4 | 0 | 0 | 8124 | [level-019.png](./level-019.png) |
+| level 20 | main | generated | wall-led | 6 | 5 | 0 | 4 | 8131 | [level-020.png](./level-020.png) |
+| level 21 | main | generated | wall-led | 6 | 4 | 0 | 4 | 8164 | [level-021.png](./level-021.png) |
+| level 22 | main | generated | wall-led | 6 | 4 | 0 | 7 | 8191 | [level-022.png](./level-022.png) |
+| level 23 | main | generated | wall-led | 6 | 4 | 0 | 7 | 8192 | [level-023.png](./level-023.png) |
+| level 24 | main | generated | clean | 6 | 4 | 0 | 0 | 8222 | [level-024.png](./level-024.png) |
+| level 25 | main | generated | clean | 6 | 7 | 0 | 0 | 8257 | [level-025.png](./level-025.png) |
+| level 26 | main | generated | single-bridge | 6 | 5 | 1 | 0 | 8271 | [level-026.png](./level-026.png) |
+| level 27 | main | generated | single-bridge | 6 | 4 | 1 | 0 | 8295 | [level-027.png](./level-027.png) |
+| level 28 | main | generated | wall-led | 7 | 5 | 0 | 7 | 9608 | [level-028.png](./level-028.png) |
+| level 29 | main | generated | clean | 7 | 5 | 0 | 0 | 9617 | [level-029.png](./level-029.png) |
+| level 30 | main | generated | wall-led | 7 | 5 | 0 | 7 | 9647 | [level-030.png](./level-030.png) |
+| level 31 | main | generated | wall-led | 7 | 6 | 0 | 6 | 9656 | [level-031.png](./level-031.png) |
+| level 32 | main | generated | clean | 7 | 9 | 0 | 0 | 9664 | [level-032.png](./level-032.png) |
+| level 33 | main | generated | clean | 7 | 5 | 0 | 0 | 9665 | [level-033.png](./level-033.png) |
+| level 34 | main | generated | single-bridge | 7 | 5 | 1 | 0 | 9678 | [level-034.png](./level-034.png) |
+| level 35 | main | generated | single-bridge | 7 | 5 | 1 | 0 | 9711 | [level-035.png](./level-035.png) |
+| level 36 | main | generated | single-bridge | 8 | 6 | 1 | 5 | 12466 | [level-036.png](./level-036.png) |
+| level 37 | main | generated | wall-led | 8 | 6 | 0 | 5 | 12495 | [level-037.png](./level-037.png) |
+| level 38 | main | generated | wall-led | 8 | 6 | 0 | 4 | 12529 | [level-038.png](./level-038.png) |
+| level 39 | main | generated | wall-led | 8 | 6 | 0 | 5 | 12540 | [level-039.png](./level-039.png) |
+| level 40 | main | generated | wall-led | 8 | 6 | 0 | 5 | 12579 | [level-040.png](./level-040.png) |
+| level 41 | main | generated | wall-led | 8 | 6 | 0 | 6 | 12617 | [level-041.png](./level-041.png) |
+| level 42 | main | generated | wall-led | 8 | 6 | 0 | 6 | 12673 | [level-042.png](./level-042.png) |
+| level 43 | main | generated | wall-led | 8 | 7 | 0 | 6 | 12783 | [level-043.png](./level-043.png) |
+| level 44 | main | generated | wall-led | 8 | 6 | 0 | 6 | 12815 | [level-044.png](./level-044.png) |
+| level 45 | main | generated | multi-bridge | 8 | 6 | 2 | 0 | 12852 | [level-045.png](./level-045.png) |
+| level 46 | main | generated | multi-bridge | 8 | 6 | 2 | 0 | 12858 | [level-046.png](./level-046.png) |
+| level 47 | main | generated | multi-bridge | 8 | 7 | 2 | 0 | 12890 | [level-047.png](./level-047.png) |
+| level 48 | main | generated | multi-bridge | 8 | 9 | 2 | 0 | 13100 | [level-048.png](./level-048.png) |
+| level 49 | main | generated | multi-bridge | 8 | 8 | 2 | 5 | 13112 | [level-049.png](./level-049.png) |
+| level 50 | main | legacy | multi-bridge | 8 | 10 | 2 | 0 | 13198 | [level-050.png](./level-050.png) |
+| level 51 | plateau | generated | wall-led | 8 | 7 | 0 | 6 | 13198 | [level-051.png](./level-051.png) |
+| level 52 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 13171 | [level-052.png](./level-052.png) |
+| level 53 | plateau | generated | wall-led | 8 | 7 | 0 | 6 | 13144 | [level-053.png](./level-053.png) |
+| level 54 | plateau | generated | wall-led | 8 | 7 | 0 | 5 | 13117 | [level-054.png](./level-054.png) |
+| level 55 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 13090 | [level-055.png](./level-055.png) |
+| level 56 | plateau | generated | wall-led | 8 | 6 | 0 | 6 | 13063 | [level-056.png](./level-056.png) |
+| level 57 | plateau | generated | wall-led | 8 | 7 | 0 | 6 | 13036 | [level-057.png](./level-057.png) |
+| level 58 | plateau | generated | wall-led | 8 | 6 | 0 | 6 | 13010 | [level-058.png](./level-058.png) |
+| level 59 | plateau | generated | wall-led | 8 | 6 | 0 | 4 | 12983 | [level-059.png](./level-059.png) |
+| level 60 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 12956 | [level-060.png](./level-060.png) |
+| level 61 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 12929 | [level-061.png](./level-061.png) |
+| level 62 | plateau | generated | wall-led | 8 | 7 | 0 | 5 | 12902 | [level-062.png](./level-062.png) |
+| level 63 | plateau | generated | wall-led | 8 | 6 | 0 | 4 | 12875 | [level-063.png](./level-063.png) |
+| level 64 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 12848 | [level-064.png](./level-064.png) |
+| level 65 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 12821 | [level-065.png](./level-065.png) |
+| level 66 | plateau | generated | wall-led | 8 | 6 | 0 | 4 | 12794 | [level-066.png](./level-066.png) |
+| level 67 | plateau | generated | wall-led | 8 | 7 | 0 | 4 | 12767 | [level-067.png](./level-067.png) |
+| level 68 | plateau | generated | wall-led | 8 | 8 | 0 | 6 | 12740 | [level-068.png](./level-068.png) |
+| level 69 | plateau | generated | wall-led | 8 | 6 | 0 | 4 | 12713 | [level-069.png](./level-069.png) |
+| level 70 | plateau | generated | wall-led | 8 | 6 | 0 | 4 | 12687 | [level-070.png](./level-070.png) |
+| level 71 | plateau | generated | wall-led | 8 | 6 | 0 | 6 | 12660 | [level-071.png](./level-071.png) |
+| level 72 | plateau | generated | wall-led | 8 | 6 | 0 | 5 | 12633 | [level-072.png](./level-072.png) |
+| level 73 | plateau | generated | wall-led | 8 | 6 | 0 | 4 | 12606 | [level-073.png](./level-073.png) |
+| level 74 | plateau | generated | single-bridge | 8 | 10 | 1 | 0 | 12579 | [level-074.png](./level-074.png) |
+| level 75 | plateau | generated | single-bridge | 8 | 8 | 1 | 0 | 12552 | [level-075.png](./level-075.png) |
+| level 76 | plateau | generated | single-bridge | 8 | 8 | 1 | 5 | 12525 | [level-076.png](./level-076.png) |
+| level 77 | plateau | generated | single-bridge | 8 | 7 | 1 | 5 | 12498 | [level-077.png](./level-077.png) |
+| level 78 | plateau | generated | single-bridge | 8 | 10 | 1 | 5 | 12471 | [level-078.png](./level-078.png) |
+| level 79 | plateau | generated | single-bridge | 8 | 9 | 1 | 5 | 12444 | [level-079.png](./level-079.png) |
+| level 80 | plateau | generated | single-bridge | 8 | 7 | 1 | 5 | 12417 | [level-080.png](./level-080.png) |
+| level 81 | plateau | generated | single-bridge | 8 | 6 | 1 | 5 | 12390 | [level-081.png](./level-081.png) |
+| level 82 | plateau | generated | single-bridge | 8 | 8 | 1 | 0 | 12364 | [level-082.png](./level-082.png) |
+| level 83 | plateau | generated | single-bridge | 8 | 10 | 1 | 5 | 12337 | [level-083.png](./level-083.png) |
+| level 84 | plateau | generated | single-bridge | 8 | 9 | 1 | 5 | 12310 | [level-084.png](./level-084.png) |
+| level 85 | plateau | generated | single-bridge | 8 | 7 | 1 | 5 | 12283 | [level-085.png](./level-085.png) |
+| level 86 | plateau | legacy | single-bridge | 8 | 8 | 1 | 5 | 12256 | [level-086.png](./level-086.png) |
+| level 87 | plateau | generated | multi-bridge | 8 | 7 | 2 | 0 | 12229 | [level-087.png](./level-087.png) |
+| level 88 | plateau | generated | multi-bridge | 8 | 9 | 2 | 5 | 12202 | [level-088.png](./level-088.png) |
+| level 89 | plateau | generated | multi-bridge | 8 | 10 | 2 | 5 | 12175 | [level-089.png](./level-089.png) |
+| level 90 | plateau | legacy | multi-bridge | 8 | 9 | 2 | 5 | 12148 | [level-090.png](./level-090.png) |
+| level 91 | plateau | generated | multi-bridge | 8 | 10 | 2 | 0 | 12121 | [level-091.png](./level-091.png) |
+| level 92 | plateau | generated | multi-bridge | 8 | 9 | 2 | 0 | 12094 | [level-092.png](./level-092.png) |
+| level 93 | plateau | generated | multi-bridge | 8 | 8 | 2 | 0 | 12067 | [level-093.png](./level-093.png) |
+| level 94 | plateau | generated | multi-bridge | 8 | 9 | 2 | 0 | 12041 | [level-094.png](./level-094.png) |
+| level 95 | plateau | generated | multi-bridge | 8 | 8 | 2 | 0 | 12014 | [level-095.png](./level-095.png) |
+| level 96 | plateau | generated | multi-bridge | 8 | 7 | 2 | 0 | 11987 | [level-096.png](./level-096.png) |
+| level 97 | plateau | generated | multi-bridge | 8 | 9 | 2 | 5 | 11960 | [level-097.png](./level-097.png) |
+| level 98 | plateau | generated | multi-bridge | 8 | 8 | 2 | 5 | 11933 | [level-098.png](./level-098.png) |
+| level 99 | plateau | generated | multi-bridge | 8 | 10 | 2 | 0 | 11906 | [level-099.png](./level-099.png) |
+| level 100 | plateau | generated | multi-bridge | 8 | 8 | 2 | 0 | 11879 | [level-100.png](./level-100.png) |

@@ -4,6 +4,8 @@
  * level generation, and board rendering all depend on them.
  */
 export type Axis = 'horizontal' | 'vertical';
+export type CampaignSection = 'tutorial' | 'main' | 'plateau';
+export type CampaignSource = 'tutorial' | 'legacy' | 'generated';
 
 export interface Point {
   x: number;
@@ -51,6 +53,9 @@ export interface LevelDefinition {
   bridges: BridgeDefinition[];
   difficultyScore: number;
   seed: string;
+  campaignSection?: CampaignSection;
+  campaignSource?: CampaignSource;
+  tutorialLabel?: string;
   solutionPaths?: LevelSolutionPath[];
 }
 

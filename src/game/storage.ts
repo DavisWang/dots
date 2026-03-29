@@ -1,6 +1,7 @@
 import type { ProgressState } from './types';
 
-const STORAGE_KEY = 'dots-progress-v1';
+const STORAGE_KEY = 'dots-progress-v2';
+const LEGACY_STORAGE_KEY = 'dots-progress-v1';
 
 /**
  * Progress stays browser-local for v1. The storage shape intentionally mirrors
@@ -23,17 +24,29 @@ export const loadProgress = (): ProgressState => {
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
+    if (raw) {
+      const parsed = JSON.parse(raw) as ProgressState;
+      return {
+        ...defaultProgressState(),
+        ...parsed,
+        settings: {
+          ...defaultProgressState().settings,
+          ...parsed.settings
+        }
+      };
+    }
+
+    const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!legacyRaw) {
       return defaultProgressState();
     }
 
-    const parsed = JSON.parse(raw) as ProgressState;
+    const legacyParsed = JSON.parse(legacyRaw) as Partial<ProgressState>;
     return {
       ...defaultProgressState(),
-      ...parsed,
       settings: {
         ...defaultProgressState().settings,
-        ...parsed.settings
+        ...legacyParsed.settings
       }
     };
   } catch {

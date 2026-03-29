@@ -21,13 +21,13 @@ describe('solution export helpers', () => {
     const markdown = buildSolutionIndexMarkdown(entries);
     const csv = buildSolutionReviewCsv(entries);
 
-    expect(entries).toHaveLength(20);
-    expect(entries[0].fileName).toBe('level-01.png');
-    expect(entries[19].fileName).toBe('level-20.png');
-    expect(markdown).toContain('| level 1 | clean | 3 | 2 | 0 | 0 |');
-    expect(markdown).toContain('[level-20.png](./level-20.png)');
-    expect(csv).toContain('level_id,level_name,family,grid_size,pairs,bridges,walls,difficulty,interesting,notes');
-    expect(csv).toContain('level-20,"level 20",multi-bridge,8,10,2,0');
+    expect(entries).toHaveLength(100);
+    expect(entries[0].fileName).toBe('level-001.png');
+    expect(entries[99].fileName).toBe('level-100.png');
+    expect(markdown).toContain('| level 1 | tutorial | tutorial | clean | 3 | 2 | 0 | 0 |');
+    expect(markdown).toContain('[level-100.png](./level-100.png)');
+    expect(csv).toContain('level_id,level_name,section,source,family,grid_size,pairs,bridges,walls,difficulty,interesting,notes');
+    expect(csv).toContain('level-1,"level 1",tutorial,tutorial,clean,3,2,0,0');
   });
 
   test('builds a solved session from shipped solution paths', () => {
@@ -43,9 +43,9 @@ describe('solution export helpers', () => {
     const levels = generateLevels().levels;
 
     expect(inferLevelFamily(levels[0])).toBe('clean');
-    expect(inferLevelFamily(levels[1])).toBe('wall-led');
-    expect(inferLevelFamily(levels[2])).toBe('single-bridge');
-    expect(inferLevelFamily(levels[9])).toBe('multi-bridge');
+    expect(inferLevelFamily(levels[4])).toBe('wall-led');
+    expect(inferLevelFamily(levels[7])).toBe('single-bridge');
+    expect(levels.slice(35).some((level) => inferLevelFamily(level) === 'multi-bridge')).toBe(true);
   });
 });
 

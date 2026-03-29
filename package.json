@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:levels": "vite-node scripts/build-shipped-levels.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "export:solutions": "vite-node scripts/export-solutions.ts",

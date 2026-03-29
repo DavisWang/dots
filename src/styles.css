@@ -294,6 +294,13 @@ button {
   max-height: calc(100dvh - max(40px, env(safe-area-inset-top)) - max(40px, env(safe-area-inset-bottom)));
 }
 
+.game-board-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .board-shell {
   width: 100%;
   min-height: 0;
@@ -404,6 +411,15 @@ button {
 
 .completed-endpoint-glow {
   opacity: 0.22;
+}
+
+.tutorial-label {
+  margin: 0;
+  min-height: 24px;
+  text-align: center;
+  color: rgba(248, 247, 241, 0.82);
+  font-size: 0.96rem;
+  letter-spacing: 0.01em;
 }
 
 .bottom-actions {

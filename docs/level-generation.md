@@ -4,6 +4,27 @@
 
 The shipped content pipeline is deterministic and solution-first. Every level is built as a solved board first, then converted into the player-facing level definition and revalidated by the analyzer before it can ship.
 
+For runtime performance, the browser no longer executes that generator on first load. The generator now runs offline, and the shipped app reads the checked-in artifact in [src/game/shipped-levels.ts](../src/game/shipped-levels.ts).
+
+## Campaign Assembly
+
+The shipped campaign is assembled from three content sources:
+
+| Source | Range | Notes |
+| --- | --- | --- |
+| `tutorial` | `1-10` | Fixed onboarding boards; only levels `1`, `5`, and `8` carry tutorial labels |
+| `legacy` | selective slots inside `50-100` | Preserved boards from the old `20`-level campaign; they no longer occupy the regenerated pacing-fix ranges `11-35` or `36-49` |
+| `generated` | fills the rest of `11-100` | New deterministic boards selected for climb or plateau placement |
+
+Post-tutorial ordering uses two policies:
+
+| Range | Ordering |
+| --- | --- |
+| `11-50` | Strictly increasing `difficultyScore` |
+| `51-100` | Plateau band near the level-50 peak, ordered for variety and interesting routing |
+
+Within the climb, levels `11-35` and `36-49` are generated-only ranges. The pre-bridge climb is staged as `5x5` for `11-18`, `6x6` for `19-27`, and `7x7` for `28-35`, so the campaign interpolates from the level-10 tutorial into the heavier `8x8` jump at level `36`.
+
 ## Pipeline
 
 1. Enumerate family-specific candidate blueprints across:
@@ -19,7 +40,12 @@ The shipped content pipeline is deterministic and solution-first. Every level is
 4. Convert solved paths into endpoints and `LevelDefinition`
 5. Run `analyzeLevel()` and reject invalid content
 6. Deduplicate by exact solved-board signature and family/topology signature
-7. Select the shipped `20` levels by deterministic family slots and strictly increasing shipped difficulty
+7. Select the shipped `100`-level campaign:
+   - authored tutorial boards for `1-10`
+   - generated-only pacing-fix ranges at `11-35` and `36-49`
+   - preserved legacy boards plus new generated boards for the remaining `50-100` slots
+   - strict climb through `50`
+   - plateau-band filler through `100`
 
 ## Hard Invariants
 
@@ -33,7 +59,10 @@ The shipped content pipeline is deterministic and solution-first. Every level is
 | Bridges are used by exactly two orthogonal paths | Analyzer |
 | Walls do not disconnect the playable area | Analyzer |
 | Full-width / full-height wall divider lines are rejected | Analyzer |
-| Difficulty scores strictly increase in shipped order | Final level assembly |
+| Tutorial levels stay below main-campaign difficulty | Final level assembly |
+| Levels `11-50` strictly increase in shipped difficulty | Final level assembly |
+| Level `50` is the campaign peak | Final level assembly |
+| Levels `51-100` stay inside the `90%-100%` plateau band | Final level assembly |
 
 ## Pair Density Bands
 
@@ -77,16 +106,36 @@ Difficulty scoring combines:
 - short-path count
 - space-filling turn penalty
 
-The raw analyzer score is then forced into a strictly increasing shipped sequence so `level 1` through `level 20` are always sorted ascending.
+The raw analyzer score is then used in two ways:
+
+- tutorial levels are forced into a low introductory band
+- `11-50` are forced into a strictly increasing climb
+- `51-100` are clamped into a high plateau band near the level-50 peak
+
+That keeps the first `50` levels as the real difficulty climb while letting `51-100` act as additional hard content rather than a second hidden ramp.
 
 ## Review Artifacts
 
 `npm run export:solutions` regenerates:
 
-- `levels-solutions/level-01.png` through `levels-solutions/level-20.png`
+- `levels-solutions/level-001.png` through `levels-solutions/level-100.png`
 - `levels-solutions/index.md`
 - `levels-solutions/review.csv`
 
 The PNGs are rendered from the real SVG board component with a solved session state. The CSV is the review surface for marking levels as interesting or not interesting before the next tuning pass.
 
+The index and CSV also include:
+
+- `section` (`tutorial`, `main`, `plateau`)
+- `source` (`tutorial`, `legacy`, `generated`)
+
 The export pipeline rasterizes the SVG directly instead of taking browser screenshots. That keeps the artifacts deterministic and avoids blank white image failures caused by flaky page-capture timing.
+
+## Artifact Workflow
+
+If generator logic changes:
+
+1. run `npm run build:levels`
+2. review the diff in [src/game/shipped-levels.ts](../src/game/shipped-levels.ts)
+3. run `npm run export:solutions` if the shipped campaign changed
+4. run `npm test`

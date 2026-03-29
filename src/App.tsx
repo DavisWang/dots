@@ -266,14 +266,22 @@ function App() {
 
       {screen === 'level' && currentLevel && (
         <section className="screen game-screen" data-testid="game-screen" style={gameScreenLayout}>
-          <Board
-            level={currentLevel}
-            session={session}
-            onCellPointerDown={handleStart}
-            onCellPointerEnter={handleEnter}
-            onBoardPointerMove={handleEnter}
-            onBoardPointerUp={handleBoardPointerUp}
-          />
+          <div className="game-board-panel" data-testid="game-board-panel">
+            {currentLevel.tutorialLabel && (
+              <p className="tutorial-label" data-testid="tutorial-label">
+                {currentLevel.tutorialLabel}
+              </p>
+            )}
+
+            <Board
+              level={currentLevel}
+              session={session}
+              onCellPointerDown={handleStart}
+              onCellPointerEnter={handleEnter}
+              onBoardPointerMove={handleEnter}
+              onBoardPointerUp={handleBoardPointerUp}
+            />
+          </div>
 
           <div className="bottom-actions" data-testid="game-actions">
             <button type="button" className="secondary-button" onClick={handleReset}>

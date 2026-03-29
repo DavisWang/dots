@@ -31,10 +31,10 @@ describe('app flow', () => {
 
   test('locks later levels until prior progress is saved', async () => {
     window.localStorage.setItem(
-      'dots-progress-v1',
+      'dots-progress-v2',
       JSON.stringify({
         unlockedLevel: 14,
-        completedLevelIds: ['level-1'],
+        completedLevelIds: Array.from({ length: 14 }, (_, index) => `level-${index + 1}`),
         lastPlayedLevelId: 'level-15',
         settings: { audioEnabled: true, musicEnabled: false }
       })
@@ -43,10 +43,30 @@ describe('app flow', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /level select/i }));
 
-    expect(screen.getAllByRole('button', { name: /level \d+/i })).toHaveLength(20);
+    expect(screen.getAllByRole('button', { name: /level \d+/i })).toHaveLength(100);
     expect(screen.getByRole('button', { name: /^level 15$/i })).toBeEnabled();
     expect(screen.getByRole('button', { name: /^level 16 locked$/i })).toBeDisabled();
     expect(screen.getAllByLabelText(/locked/i).length).toBeGreaterThan(0);
+  });
+
+  test('migrates legacy storage by preserving settings but resetting campaign progress', async () => {
+    window.localStorage.setItem(
+      'dots-progress-v1',
+      JSON.stringify({
+        unlockedLevel: 48,
+        completedLevelIds: Array.from({ length: 48 }, (_, index) => `level-${index + 1}`),
+        lastPlayedLevelId: 'level-49',
+        settings: { audioEnabled: false, musicEnabled: false }
+      })
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /start game/i }));
+
+    expect(await screen.findByRole('img', { name: /level 1 board/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /main menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: /level select/i }));
+    expect(screen.getByRole('button', { name: /^level 2 locked$/i })).toBeDisabled();
   });
 
   test('level select keeps a scrollable list and a reachable main menu action', async () => {
@@ -88,7 +108,7 @@ describe('app flow', () => {
 
   test('main menu round trip preserves saved progress', async () => {
     window.localStorage.setItem(
-      'dots-progress-v1',
+      'dots-progress-v2',
       JSON.stringify({
         unlockedLevel: 2,
         completedLevelIds: ['level-1', 'level-2'],
@@ -115,7 +135,7 @@ describe('app flow', () => {
   test('completing a level auto-advances to the next level', async () => {
     const level = generateLevels().levels[9];
     window.localStorage.setItem(
-      'dots-progress-v1',
+      'dots-progress-v2',
       JSON.stringify({
         unlockedLevel: 9,
         completedLevelIds: Array.from({ length: 9 }, (_, index) => `level-${index + 1}`),
@@ -139,5 +159,41 @@ describe('app flow', () => {
     await waitFor(() => {
       expect(screen.getByRole('img', { name: /level 11 board/i })).toBeInTheDocument();
     });
+  });
+
+  test('auto-advance also works across the peak boundary from level 50 to level 51', async () => {
+    const level = generateLevels().levels[49];
+    window.localStorage.setItem(
+      'dots-progress-v2',
+      JSON.stringify({
+        unlockedLevel: 49,
+        completedLevelIds: Array.from({ length: 49 }, (_, index) => `level-${index + 1}`),
+        lastPlayedLevelId: 'level-50',
+        settings: { audioEnabled: true, musicEnabled: false }
+      })
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /start game/i }));
+
+    for (const path of level.solutionPaths ?? []) {
+      const [start, ...rest] = path.cells;
+      fireEvent.pointerDown(await screen.findByTestId(`cell-${start.x}-${start.y}`));
+      for (const point of rest) {
+        fireEvent.pointerEnter(screen.getByTestId(`cell-${point.x}-${point.y}`));
+      }
+      fireEvent.pointerUp(window);
+    }
+
+    await waitFor(() => {
+      expect(screen.getByRole('img', { name: /level 51 board/i })).toBeInTheDocument();
+    });
+  });
+
+  test('shows tutorial labels only on the three mechanic-introduction levels', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /start game/i }));
+
+    expect(await screen.findByTestId('tutorial-label')).toHaveTextContent(/connect dots and fill every open cell/i);
   });
 });

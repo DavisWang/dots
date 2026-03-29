@@ -1,9 +1,11 @@
-import type { GameSessionState, LevelDefinition } from './types';
+import type { CampaignSection, CampaignSource, GameSessionState, LevelDefinition } from './types';
 
 export type LevelFamily = 'clean' | 'wall-led' | 'single-bridge' | 'multi-bridge';
 
 export interface SolutionExportEntry {
   bridges: number;
+  campaignSection: CampaignSection;
+  campaignSource: CampaignSource;
   difficultyScore: number;
   family: LevelFamily;
   fileName: string;
@@ -38,29 +40,34 @@ export const inferLevelFamily = (level: LevelDefinition): LevelFamily => {
 };
 
 export const buildSolutionExportEntries = (levels: LevelDefinition[]): SolutionExportEntry[] =>
-  levels.map((level, index) => ({
-    id: level.id,
-    name: level.name,
-    family: inferLevelFamily(level),
-    gridSize: level.gridSize,
-    pairCount: level.pairs.length,
-    bridges: level.bridges.length,
-    walls: level.walls.length,
-    difficultyScore: level.difficultyScore,
-    fileName: `level-${String(index + 1).padStart(2, '0')}.png`
-  }));
+  levels.map((level, index, array) => {
+    const digits = Math.max(2, String(array.length).length);
+    return {
+      id: level.id,
+      name: level.name,
+      family: inferLevelFamily(level),
+      campaignSection: level.campaignSection ?? 'main',
+      campaignSource: level.campaignSource ?? 'generated',
+      gridSize: level.gridSize,
+      pairCount: level.pairs.length,
+      bridges: level.bridges.length,
+      walls: level.walls.length,
+      difficultyScore: level.difficultyScore,
+      fileName: `level-${String(index + 1).padStart(digits, '0')}.png`
+    };
+  });
 
 export const buildSolutionIndexMarkdown = (entries: SolutionExportEntry[]): string => {
   const lines = [
     '# Level Solutions',
     '',
-    '| Level | Family | Grid | Pairs | Bridges | Walls | Difficulty | Screenshot |',
-    '|---|---|---:|---:|---:|---:|---:|---|'
+    '| Level | Section | Source | Family | Grid | Pairs | Bridges | Walls | Difficulty | Screenshot |',
+    '|---|---|---|---|---:|---:|---:|---:|---:|---|'
   ];
 
   entries.forEach((entry) => {
     lines.push(
-      `| ${entry.name} | ${entry.family} | ${entry.gridSize} | ${entry.pairCount} | ${entry.bridges} | ${entry.walls} | ${Math.round(
+      `| ${entry.name} | ${entry.campaignSection} | ${entry.campaignSource} | ${entry.family} | ${entry.gridSize} | ${entry.pairCount} | ${entry.bridges} | ${entry.walls} | ${Math.round(
         entry.difficultyScore
       )} | [${entry.fileName}](./${entry.fileName}) |`
     );
@@ -70,12 +77,14 @@ export const buildSolutionIndexMarkdown = (entries: SolutionExportEntry[]): stri
 };
 
 export const buildSolutionReviewCsv = (entries: SolutionExportEntry[]): string => {
-  const rows = ['level_id,level_name,family,grid_size,pairs,bridges,walls,difficulty,interesting,notes'];
+  const rows = ['level_id,level_name,section,source,family,grid_size,pairs,bridges,walls,difficulty,interesting,notes'];
   entries.forEach((entry) => {
     rows.push(
       [
         entry.id,
         `"${entry.name}"`,
+        entry.campaignSection,
+        entry.campaignSource,
         entry.family,
         entry.gridSize,
         entry.pairCount,
